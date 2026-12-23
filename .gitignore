@@ -1,0 +1,12 @@
+__pycache__/
+.venv/
+.pytest_cache/
+.ruff_cache/
+# Terraform
+**/.terraform/*
+*.tfstate*
+*.tfvars
+backend.hcl
+# Generated security artefacts
+sbom*.json
+*.sarif
