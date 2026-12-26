@@ -60,7 +60,8 @@ jobs:
       - name: Install Trivy (pinned and checksum-verified)
         run: |
           f="trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz"
-          curl -sSLO "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/$f"
+          curl -fsSLO "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/$f"
+          ls -l "$f"
           echo "$TRIVY_SHA256  $f" | sha256sum -c -
           tar xzf "$f" trivy && sudo install -m 0755 trivy /usr/local/bin/trivy
 
