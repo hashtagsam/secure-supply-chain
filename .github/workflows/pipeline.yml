@@ -115,7 +115,7 @@ jobs:
 
       - name: Provenance
         if: env.PUBLISH == 'true'
-        uses: actions/attest-build-provenance@<sha> # pin
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # pin
         with:
           subject-name: ${{ env.IMAGE }}
           subject-digest: ${{ env.DIGEST }}
