@@ -101,7 +101,7 @@ jobs:
         if: env.PUBLISH == 'true'
         run: syft "$IMAGE@$DIGEST" -o cyclonedx-json=sbom.cdx.json
 
-      - uses: sigstore/cosign-installer@b885999ed48e497e2d8992e9bb89a3b69eedf687 # pin the action
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # pin the action
         if: env.PUBLISH == 'true'
         with: { cosign-release: "v3.x.y" }   # and pin cosign itself
 
