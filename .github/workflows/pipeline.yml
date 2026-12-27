@@ -50,6 +50,10 @@ jobs:
       IMAGE: ${{ vars.ECR_REPOSITORY }}
       TRIVY_VERSION: "0.76.2"
       TRIVY_SHA256: "bc0fc726e017b8927a62b2d3531d7a84ee01769daf5c99ed866dced54089fdbf"
+
+      SYFT_VERSION: "1.58.0"          # no "v"
+      SYFT_SHA256: "8bf6b1b9f1cd0b9eaca595f8f4b45f5d2815850a5b0f78d31fac0023772d24e8"
+
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with: { persist-credentials: false }
@@ -83,3 +87,36 @@ jobs:
           DIGEST=$(docker inspect --format '{{index .RepoDigests 0}}' "$IMAGE:sha-${GITHUB_SHA::7}" | cut -d@ -f2)
           echo "DIGEST=$DIGEST" >> "$GITHUB_ENV"
           echo "Published $IMAGE@$DIGEST" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Install Syft (pinned and checksum-verified)
+        if: env.PUBLISH == 'true'
+        run: |
+          f="syft_${SYFT_VERSION}_linux_amd64.tar.gz"
+          curl -fsSLO "https://github.com/anchore/syft/releases/download/v${SYFT_VERSION}/$f"
+          echo "$SYFT_SHA256  $f" | sha256sum -c -
+          tar xzf "$f" syft && sudo install -m 0755 syft /usr/local/bin/syft
+          syft version
+
+      - name: SBOM
+        if: env.PUBLISH == 'true'
+        run: syft "$IMAGE@$DIGEST" -o cyclonedx-json=sbom.cdx.json
+
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # pin the action
+        if: env.PUBLISH == 'true'
+        with: { cosign-release: "v3.x.y" }   # and pin cosign itself
+
+      - name: Sign
+        if: env.PUBLISH == 'true'
+        run: cosign sign --yes "$IMAGE@$DIGEST"
+
+      - name: Attest SBOM
+        if: env.PUBLISH == 'true'
+        run: cosign attest --yes --type cyclonedx --predicate sbom.cdx.json "$IMAGE@$DIGEST"
+
+      - name: Provenance
+        if: env.PUBLISH == 'true'
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # pin
+        with:
+          subject-name: ${{ env.IMAGE }}
+          subject-digest: ${{ env.DIGEST }}
+          push-to-registry: true
