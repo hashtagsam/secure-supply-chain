@@ -1,0 +1,14 @@
+# Default owner for everything
+*                     @hashtagsam
+
+# The pipeline: who can change how images are built and signed
+/.github/             @hashtagsam
+
+# Cloud infrastructure
+/terraform/           @hashtagsam
+
+# The admission policy: what the cluster trusts
+/k8s/                 @hashtagsam
+
+# Docs: anyone on the docs team
+/docs/                @my-org/docs-team
