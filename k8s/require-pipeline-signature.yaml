@@ -1,0 +1,41 @@
+apiVersion: policies.kyverno.io/v1
+kind: ImageValidatingPolicy
+metadata:
+  name: require-pipeline-signature
+spec:
+  validationActions: ["Deny"]          # record, don't block (yet)
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        resources: ["pods"]
+        operations: ["CREATE", "UPDATE"]
+    namespaceSelector:
+      matchLabels:
+        supply-chain: enforce          # only namespaces that opt in
+  matchImageReferences:
+    - glob: "833925775368.dkr.ecr.eu-west-2.amazonaws.com/secure-supply-chain*"
+  credentials:
+    secrets: ["ecr-creds"]
+  attestors:
+    - name: pipeline
+      cosign:
+        keyless:
+          identities:
+            - subject: "https://github.com/hashtagsam/secure-supply-chain/.github/workflows/pipeline.yml@refs/heads/main"
+              issuer: "https://token.actions.githubusercontent.com"
+        ctlog:
+          url: "https://rekor.sigstore.dev"
+  attestations:
+    - name: sbom
+      intoto:
+        type: "https://cyclonedx.org/bom"
+  validations:
+    - expression: >-
+        images.containers.map(image, verifyImageSignatures(image, [attestors.pipeline])).all(e, e > 0)
+      message: "image must be signed by the secure-supply-chain pipeline on main"
+    - expression: >-
+        images.containers.map(image, verifyAttestationSignatures(image, attestations.sbom, [attestors.pipeline])).all(e, e > 0)
+      message: "image must carry a CycloneDX SBOM attested by the pipeline"
+  failurePolicy: Fail        # if verification can't run, refuse the pod
+  validationActions: [Deny]
