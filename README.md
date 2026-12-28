@@ -126,13 +126,10 @@ secure-supply-chain/
 ├── k8s/
 │   └── require-pipeline-signature.yaml   # Kyverno ImageValidatingPolicy
 ├── .github/
-│   ├── workflows/pipeline.yml
-│   ├── dependabot.yml
-│   └── CODEOWNERS
-└── docs/
-    ├── threat-model.md
-    ├── compliance.md
-    └── PROJECT-WRITEUP.md
+    ├── workflows/pipeline.yml
+    ├── dependabot.yml
+    └── CODEOWNERS
+
 ```
 
 Not committed (git-ignored): `terraform/backend.hcl`, `terraform/terraform.tfvars`, Terraform state, generated SBOMs and SARIF files.
@@ -358,7 +355,7 @@ Real problems hit while building this, and their fixes:
 
 ## Known limitations
 
-This is a lab. The gaps below are deliberate and documented in [`docs/threat-model.md`](docs/threat-model.md):
+This is a lab. The gaps below are deliberate and documented 
 
 - **Opt-in namespaces.** The policy only covers namespaces labelled `supply-chain=enforce`. Production should enforce everywhere and exempt system namespaces explicitly.
 - **Images from other registries are not blocked.** Production adds a registry allow-list policy and mirrors third-party images through a scan-and-sign pipeline.
